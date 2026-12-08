@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المرشد الذكي – Smart Guide | مصر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sand:#F1DDB8; --sand2:#E3C28D; --nile:#27B3D6; --nile-d:#0E7C99;
+  --palm:#2F8F55; --brown:#4B3320; --paper:#FFFBF3; --ink:#2A1F14;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;background:var(--sand);color:var(--ink);display:flex;justify-content:center}
+.app{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;background:var(--paper);box-shadow:0 0 0 1px var(--sand2)}
+header{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--brown);color:#fff}
+header svg{width:48px;height:48px;flex:none}
+header h1{font-size:1.05rem;margin:0;font-weight:800;line-height:1.2}
+header p{margin:0;font-size:.78rem;opacity:.8}
+.tools{margin-inline-start:auto;display:flex;gap:6px}
+.tools button{border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.tools button[aria-pressed="false"]{opacity:.55}
+.river{height:8px;background:var(--nile)}
+#chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;line-height:1.7;font-size:1rem;white-space:pre-line}
+.bot{background:#fff;border:1px solid var(--sand2);align-self:flex-start;border-end-start-radius:4px}
+.me{background:var(--nile-d);color:#fff;align-self:flex-end;border-end-end-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:8px 14px 4px}
+.chips button{border:2px solid var(--palm);background:#fff;color:var(--palm);font:inherit;font-weight:600;font-size:.88rem;border-radius:999px;padding:6px 12px;cursor:pointer}
+.chips button:hover,.chips button:focus-visible{background:var(--palm);color:#fff}
+form{display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--sand2)}
+input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:10px 14px;border-radius:12px;border:2px solid var(--sand2);background:#fff}
+input:focus{outline:none;border-color:var(--nile-d)}
+form button{font:inherit;font-weight:800;border:none;border-radius:12px;padding:0 16px;background:var(--nile-d);color:#fff;cursor:pointer}
+#mic{background:var(--palm);font-size:1.1rem}
+#mic.on{background:#C0392B}
+button:focus-visible{outline:3px solid #F5A623;outline-offset:2px}
+/* start screen */
+#start{position:fixed;inset:0;z-index:5;background:linear-gradient(var(--nile) 0 22%,var(--sand) 22%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#start svg{width:150px;height:150px}
+#start h2{margin:0;font-size:1.7rem;color:var(--brown)}
+#start p{margin:0;max-width:320px;color:var(--brown)}
+#start .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#start button{font:inherit;font-weight:800;font-size:1.1rem;border:none;border-radius:14px;padding:12px 26px;background:var(--palm);color:#fff;cursor:pointer}
+#start.hide{display:none}
+@media (prefers-reduced-motion:reduce){#chat{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="robot" viewBox="0 0 100 100">
+  <line x1="50" y1="6" x2="50" y2="18" stroke="#8A8F98" stroke-width="3"/><circle cx="50" cy="6" r="4" fill="#27B3D6"/>
+  <rect x="22" y="18" width="56" height="40" rx="12" fill="#C9CDD3" stroke="#4B3320" stroke-width="3"/>
+  <circle cx="38" cy="36" r="5" fill="#2A1F14"/><circle cx="62" cy="36" r="5" fill="#2A1F14"/>
+  <path d="M38 47q12 9 24 0" fill="none" stroke="#2A1F14" stroke-width="3" stroke-linecap="round"/>
+  <rect x="28" y="62" width="44" height="30" rx="8" fill="#DDE1E6" stroke="#4B3320" stroke-width="3"/>
+  <rect x="38" y="68" width="24" height="16" rx="3" fill="#fff" stroke="#27B3D6" stroke-width="2"/>
+</symbol></defs></svg>
+
+<div id="start">
+  <svg><use href="#robot"/></svg>
+  <h2>مرحبًا بكم في مصر!<br>Welcome to Egypt!</h2>
+  <p>أنا المرشد الذكي. اختر لغتك وابدأ الجولة.<br>I am the Smart Guide. Choose your language to start the tour.</p>
+  <div class="row">
+    <button data-start="ar">العربية</button>
+    <button data-start="en">English</button>
+  </div>
+</div>
+
+<div class="app">
+  <header>
+    <svg><use href="#robot"/></svg>
+    <div><h1 id="title">المرشد الذكي</h1><p id="sub">مشروع مصر: الأهرامات ونهر النيل</p></div>
+    <div class="tools">
+      <button id="lang" type="button" aria-label="Language">EN</button>
+      <button id="sound" type="button" aria-pressed="true" aria-label="Sound">🔊</button>
+    </div>
+  </header>
+  <div class="river"></div>
+  <div id="chat" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <form id="form" autocomplete="off">
+    <input id="q" type="text" aria-label="Question">
+    <button id="mic" type="button" aria-label="Voice">🎤</button>
+    <button id="send" type="submit">إرسال</button>
+  </form>
+</div>
+
+<script>
+/* ===== Knowledge base: edit the texts here ===== */
+const T = {
+  ar:{title:"المرشد الذكي",sub:"مشروع مصر: الأهرامات ونهر النيل",send:"إرسال",ph:"اكتب سؤالك هنا…",lang:"EN",dir:"rtl",speech:"ar-SA",
+    welcome:"مرحبًا بكم في مصر! 👋\nأنا المرشد الذكي، وسأساعدكم في التعرف على مشروعنا: الأهرامات، ونهر النيل، ومعالم مصر.\nاضغطوا على أي سؤال في الأسفل، أو اكتبوا سؤالكم.",
+    fallback:"لم أفهم سؤالك جيدًا. جرّب أن تسأل عن: الأهرامات، نهر النيل، أبو الهول، الأقصر، أو مصر. أو اضغط على أحد الأزرار.",
+    thanks:"عفوًا! يسعدني أن أساعدكم. هل عندكم سؤال آخر؟"},
+  en:{title:"Smart Guide",sub:"Egypt project: the Pyramids and the Nile",send:"Send",ph:"Type your question here…",lang:"عربي",dir:"ltr",speech:"en-US",
+    welcome:"Welcome to Egypt! 👋\nI am the Smart Guide. I will help you learn about our project: the pyramids, the Nile River, and the places of Egypt.\nTap a question below, or type your own.",
+    fallback:"I did not understand your question. Try asking about: the pyramids, the Nile, the Sphinx, Luxor, or Egypt. Or tap a button.",
+    thanks:"You are welcome! Do you have another question?"}
+};
+
+const KB = [
+ {id:"project", chip:{ar:"ما هذا المشروع؟",en:"What is this project?"},
+  kw:["مشروع","مجسم","هذا","project","model","this"],
+  ar:"هذا مجسّم عن مصر. فيه الهرم، ونهر النيل، والمركب الشراعي، والنخيل، ولوحة الإرشاد، وأنا الروبوت المرشد الذكي. صنعه الطلاب بالورق والألوان.",
+  en:"This is a model of Egypt. It has the pyramid, the Nile River, a sailing boat, palm trees, a guide sign, and me, the Smart Guide robot. Students made it with paper and colors."},
+ {id:"egypt", chip:{ar:"ما هي مصر؟",en:"Tell me about Egypt"},
+  kw:["مصر","بلد","عاصمه","القاهره","egypt","country","capital","cairo"],
+  ar:"مصر بلد عربي في شمال أفريقيا. عاصمتها القاهرة، ولغتها العربية. فيها الأهرامات ونهر النيل، وهي من أقدم الحضارات في العالم.",
+  en:"Egypt is an Arab country in North Africa. Its capital is Cairo and its language is Arabic. It has the pyramids and the Nile River, and it is home to one of the oldest civilizations in the world."},
+ {id:"pyramids", chip:{ar:"ما هي الأهرامات؟",en:"What are the pyramids?"},
+  kw:["هرم","اهرام","اهرامات","pyramid","pyramids"],
+  ar:"الأهرامات مبانٍ ضخمة من الحجر على شكل مثلث. بناها المصريون القدماء منذ نحو 4500 سنة، وكانت قبورًا للملوك. اسم الملك: فرعون.",
+  en:"The pyramids are huge stone buildings shaped like triangles. The ancient Egyptians built them about 4,500 years ago as tombs for their kings. The king was called a pharaoh."},
+ {id:"giza", chip:{ar:"أين الأهرامات؟",en:"Where are the pyramids?"},
+  kw:["اين","فين","مكان","الجيزه","where","giza","located","location"],
+  ar:"الأهرامات الكبيرة في مدينة الجيزة، بجانب القاهرة. هناك ثلاثة أهرامات كبيرة: خوفو، وخفرع، ومنكاورع.",
+  en:"The big pyramids are in the city of Giza, next to Cairo. There are three big pyramids: Khufu, Khafre, and Menkaure."},
+ {id:"khufu", chip:{ar:"الهرم الأكبر",en:"The biggest pyramid"},
+  kw:["خوفو","اكبر","كبير","اكبر هرم","khufu","biggest","largest","great pyramid","big"],
+  ar:"الهرم الأكبر هو هرم خوفو. كان ارتفاعه نحو 146 مترًا، وهو من عجائب الدنيا السبع القديمة، والوحيد الذي بقي حتى اليوم.",
+  en:"The biggest pyramid is the Pyramid of Khufu. It was about 146 meters tall. It is one of the Seven Wonders of the Ancient World, and the only one still standing today."},
+ {id:"khafre", chip:{ar:"هرم خفرع",en:"Pyramid of Khafre"},
+  kw:["خفرع","قرع","منكاورع","صغير","khafre","menkaure","small","smaller"],
+  ar:"هرم خفرع هو الهرم الثاني في الجيزة. يبدو أحيانًا أكبر من هرم خوفو لأنه مبني على أرض أعلى. وهرم منكاورع هو الأصغر بين الثلاثة.",
+  en:"The Pyramid of Khafre is the second pyramid at Giza. It sometimes looks bigger than Khufu's because it stands on higher ground. The Pyramid of Menkaure is the smallest of the three."},
+ {id:"why", chip:{ar:"لماذا بنوا الأهرامات؟",en:"Why were they built?"},
+  kw:["لماذا","ليش","ليه","قبر","مقبره","ملك","فرعون","why","tomb","king","pharaoh","reason"],
+  ar:"بنى المصريون القدماء الأهرامات لتكون قبورًا للملوك. كانوا يؤمنون بحياة بعد الموت، فدفنوا مع الملك أشياء ثمينة.",
+  en:"The ancient Egyptians built the pyramids as tombs for their kings. They believed in life after death, so they buried valuable things with the king."},
+ {id:"how", chip:{ar:"كيف بنوها؟",en:"How were they built?"},
+  kw:["كيف","بنوا","بناء","حجر","احجار","how","built","build","stone","stones","made"],
+  ar:"استخدم البنّاؤون ملايين الحجارة الكبيرة. قطعوها وسحبوها على زلّاجات، وعملوا معًا في فريق كبير لسنوات طويلة. وكانوا مهندسين مهرة.",
+  en:"The builders used millions of big stones. They cut them and dragged them on sledges, and worked together in big teams for many years. They were very skilled engineers."},
+ {id:"age", chip:{ar:"كم عمر الأهرامات؟",en:"How old are they?"},
+  kw:["عمر","قديم","سنه","سنوات","age","old","years","when"],
+  ar:"عمر الأهرامات نحو 4500 سنة. بُنيت قبل آلاف السنين، وما زالت قائمة حتى اليوم!",
+  en:"The pyramids are about 4,500 years old. They were built thousands of years ago and still stand today!"},
+ {id:"sphinx", chip:{ar:"ما هو أبو الهول؟",en:"What is the Sphinx?"},
+  kw:["ابو الهول","الهول","تمثال","sphinx","statue"],
+  ar:"أبو الهول تمثال ضخم له جسم أسد ورأس إنسان. يقع بجانب الأهرامات في الجيزة، ويحرس المكان منذ آلاف السنين.",
+  en:"The Sphinx is a giant statue with the body of a lion and the head of a human. It sits next to the pyramids in Giza and has guarded the place for thousands of years."},
+ {id:"nile", chip:{ar:"نهر النيل",en:"The Nile River"},
+  kw:["نيل","نهر","river","nile","water"],
+  ar:"نهر النيل من أطول أنهار العالم، ويمر في مصر من الجنوب إلى الشمال. المصريون يشربون منه ويزرعون حوله، ولذلك تُسمى مصر «هبة النيل».",
+  en:"The Nile is one of the longest rivers in the world and it flows through Egypt from south to north. Egyptians drink from it and farm beside it. That is why Egypt is called “the gift of the Nile”."},
+ {id:"boat", chip:{ar:"ما هذا المركب؟",en:"What is this boat?"},
+  kw:["مركب","قارب","شراع","سفينه","فلوكه","boat","sail","sailboat","ship","felucca"],
+  ar:"هذا مركب شراعي يسير على نهر النيل. في الماضي استخدمه المصريون للسفر ولنقل الحجارة والطعام، وما زالت المراكب الشراعية (الفلوكة) تسير في النيل اليوم.",
+  en:"This is a sailing boat on the Nile. In the past, Egyptians used boats to travel and to carry stones and food. Sailing boats, called feluccas, still sail on the Nile today."},
+ {id:"palm", chip:{ar:"النخيل والصحراء",en:"Palms and the desert"},
+  kw:["نخيل","نخله","شجره","صحراء","رمل","جمل","palm","tree","desert","sand","camel"],
+  ar:"النخيل ينمو بجانب النيل لأن فيه ماء. أما الأهرامات فهي في الصحراء، حيث الرمال الكثيرة. ويُسمى الجمل «سفينة الصحراء».",
+  en:"Palm trees grow next to the Nile because there is water. The pyramids are in the desert, where there is a lot of sand. The camel is called “the ship of the desert”."},
+ {id:"sign", chip:{ar:"لوحة الإرشاد",en:"The guide sign"},
+  kw:["لوحه","ارشاد","اماكن","سياحه","زيارة","sign","signpost","places","visit","tourist"],
+  ar:"لوحة الإرشاد تدلّنا على أماكن مهمة في مصر: أهرامات الجيزة، وأبو الهول، ونهر النيل، ومتحف مصر، والأقصر.",
+  en:"The guide sign shows us important places in Egypt: the Giza pyramids, the Sphinx, the Nile River, the Egyptian Museum, and Luxor."},
+ {id:"museum", chip:{ar:"متحف مصر",en:"Egyptian Museum"},
+  kw:["متحف","اثار","توت","museum","tutankhamun","antiques","artifacts"],
+  ar:"متحف مصر يحفظ آثارًا من مصر القديمة، مثل التماثيل والمجوهرات وكنوز الملك توت عنخ آمون. زيارته تشبه السفر في الزمن!",
+  en:"The Egyptian Museum keeps treasures from ancient Egypt, such as statues, jewelry, and the treasures of King Tutankhamun. Visiting it is like traveling through time!"},
+ {id:"luxor", chip:{ar:"الأقصر",en:"Luxor"},
+  kw:["اقصر","الاقصر","معبد","الكرنك","luxor","temple","karnak"],
+  ar:"الأقصر مدينة في جنوب مصر، وتسمى «أكبر متحف مفتوح في العالم». فيها معابد كبيرة مثل معبد الكرنك، ووادي الملوك.",
+  en:"Luxor is a city in southern Egypt, often called “the world's largest open-air museum”. It has big temples such as Karnak Temple, and the Valley of the Kings."},
+ {id:"robot", chip:{ar:"من أنت؟",en:"Who are you?"},
+  kw:["من انت","انت","اسمك","روبوت","who are you","your name","robot","you"],
+  ar:"أنا المرشد الذكي، روبوت صديق صنعه الطلاب. أجيب عن أسئلتكم حول الأهرامات ومصر ونهر النيل.",
+  en:"I am the Smart Guide, a friendly robot made by the students. I answer your questions about the pyramids, Egypt, and the Nile."},
+ {id:"hello", chip:null, kw:["مرحبا","اهلا","السلام","هلا","hello","hi","hey","salam"],
+  ar:"أهلًا وسهلًا بكم! اسألوني عن الأهرامات، أو نهر النيل، أو مصر.",
+  en:"Hello and welcome! Ask me about the pyramids, the Nile River, or Egypt."},
+ {id:"thanks", chip:null, kw:["شكرا","thanks","thank you","thank"], ar:null, en:null}
+];
+
+/* ===== Logic ===== */
+const $ = s => document.querySelector(s);
+const chat = $("#chat"), chips = $("#chips"), q = $("#q");
+let lang = "ar", soundOn = true, started = false;
+
+const norm = s => (s||"").toLowerCase()
+  .replace(/[\u064B-\u065F\u0670\u0640]/g,"")
+  .replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+  .replace(/[^\u0600-\u06FFa-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+
+function applyLang(){
+  const t = T[lang];
+  document.documentElement.lang = lang; document.documentElement.dir = t.dir;
+  $("#title").textContent = t.title; $("#sub").textContent = t.sub;
+  $("#send").textContent = t.send; q.placeholder = t.ph; $("#lang").textContent = t.lang;
+  renderChips();
+}
+function renderChips(){
+  chips.innerHTML = "";
+  KB.filter(k=>k.chip).forEach(k=>{
+    const b = document.createElement("button"); b.type="button"; b.textContent = k.chip[lang];
+    b.onclick = () => ask(k.chip[lang], k);
+    chips.appendChild(b);
+  });
+}
+function add(text, who){
+  const d = document.createElement("div"); d.className = "msg " + who; d.textContent = text;
+  chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+  if(who==="bot") speak(text);
+}
+function speak(text){
+  if(!soundOn || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}]/gu,""));
+  u.lang = T[lang].speech; u.rate = 0.9; speechSynthesis.speak(u);
+}
+function find(text){
+  const n = " " + norm(text) + " ";
+  let best = null, score = 0;
+  KB.forEach(k=>{
+    let s = 0;
+    k.kw.forEach(w=>{
+      const nw = norm(w);
+      if(!nw) return;
+      if(nw.length <= 3 && /^[a-z]+$/.test(nw)){ if(n.includes(" "+nw+" ")) s += 2; }
+      else if(n.includes(nw)) s += nw.length > 4 ? 3 : 2;
+    });
+    if(s > score){ score = s; best = k; }
+  });
+  return best;
+}
+function ask(text, forced){
+  if(/[\u0600-\u06FF]/.test(text) && lang!=="ar"){ lang="ar"; applyLang(); }
+  else if(/[a-zA-Z]/.test(text) && !/[\u0600-\u06FF]/.test(text) && lang!=="en"){ lang="en"; applyLang(); }
+  add(text, "me");
+  const k = forced || find(text);
+  setTimeout(()=>{
+    if(!k) add(T[lang].fallback, "bot");
+    else if(k.id==="thanks") add(T[lang].thanks, "bot");
+    else add(k[lang], "bot");
+  }, 250);
+}
+function begin(l){
+  lang = l; started = true; applyLang();
+  $("#start").classList.add("hide");
+  chat.innerHTML = ""; add(T[lang].welcome, "bot");
+}
+
+document.querySelectorAll("[data-start]").forEach(b => b.onclick = () => begin(b.dataset.start));
+$("#form").onsubmit = e => { e.preventDefault(); const v = q.value.trim(); if(v){ ask(v); q.value=""; } };
+$("#lang").onclick = () => { lang = lang==="ar" ? "en" : "ar"; applyLang(); chat.innerHTML=""; add(T[lang].welcome,"bot"); };
+$("#sound").onclick = e => { soundOn = !soundOn; e.currentTarget.setAttribute("aria-pressed", soundOn); e.currentTarget.textContent = soundOn ? "🔊" : "🔇"; if(!soundOn) speechSynthesis.cancel(); };
+
+/* Voice input (works on Chrome / Android / Safari) */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(!SR){ $("#mic").style.display = "none"; }
+else{
+  const rec = new SR(); rec.interimResults = false;
+  rec.onresult = e => { const v = e.results[0][0].transcript; if(v) ask(v); };
+  rec.onend = () => $("#mic").classList.remove("on");
+  $("#mic").onclick = () => { try{ speechSynthesis.cancel(); rec.lang = T[lang].speech; rec.start(); $("#mic").classList.add("on"); }catch(_){} };
+}
+applyLang();
+</script>
+</body>
+</html>
